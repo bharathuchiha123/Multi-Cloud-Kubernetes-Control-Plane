@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k8s-control-plane
+  labels:
+    app: k8s-control-plane
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: k8s-control-plane
+  template:
+    metadata:
+      labels:
+        app: k8s-control-plane
+    spec:
+      containers:
+      - name: backend
+        image: k8s-control-plane:latest
+        ports:
+        - containerPort: 5000
+        env:
+        - name: FLASK_ENV
+          value: "production"
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: k8s-control-plane-secret
+              key: secret-key
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        volumeMounts:
+        - name: uploads
+          mountPath: /app/uploads
+        - name: git-repo
+          mountPath: /app/git_repo
+      volumes:
+      - name: uploads
+        persistentVolumeClaim:
+          claimName: uploads-pvc
+      - name: git-repo
+        persistentVolumeClaim:
+          claimName: git-repo-pvc

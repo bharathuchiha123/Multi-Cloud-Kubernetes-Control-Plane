@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clusters - Multi-Cloud Kubernetes Control Plane</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <svg width="40" height="40" viewBox="0 0 100 100" fill="none">
+                    <circle cx="50" cy="50" r="45" fill="url(#gradient)"/>
+                    <path d="M50 20 L70 40 L60 40 L60 70 L40 70 L40 40 L30 40 Z" fill="white"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#667eea"/>
+                            <stop offset="100%" style="stop-color:#764ba2"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <h2>K8s Control Plane</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="/dashboard" class="nav-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"/>
+                        <rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/clusters" class="nav-item active">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                    <span>Clusters</span>
+                </a>
+                <a href="/deployments" class="nav-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                    <span>Deployments</span>
+                </a>
+                <a href="/settings" class="nav-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="btn-logout">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h1>Cluster Management</h1>
+                <div style="display: flex; gap: 12px;">
+                    <button id="importGCPBtn" class="btn-secondary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                            <line x1="12" y1="22.08" x2="12" y2="12"/>
+                        </svg>
+                        Import from GCP
+                    </button>
+                    <button id="addClusterBtn" class="btn-primary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        Add Cluster
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <div class="clusters-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Cluster Name</th>
+                                <th>Provider</th>
+                                <th>Status</th>
+                                <th>Node Count</th>
+                                <th>Last Sync</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clustersTableBody">
+                            <tr>
+                                <td colspan="6" class="empty-state">No clusters connected. Click "Add Cluster" to get started.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Cluster Modal -->
+    <div id="addClusterModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Cluster</h2>
+                <button class="modal-close" onclick="closeModal('addClusterModal')">&times;</button>
+            </div>
+            <form id="addClusterForm" class="modal-form">
+                <div class="form-group">
+                    <label for="clusterName">Cluster Name</label>
+                    <input type="text" id="clusterName" name="name" placeholder="e.g., production-gke" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="clusterProvider">Cloud Provider</label>
+                    <select id="clusterProvider" name="provider" required>
+                        <option value="">Select provider</option>
+                        <option value="gke">Google Kubernetes Engine (GKE)</option>
+                        <option value="eks">Amazon Elastic Kubernetes Service (EKS)</option>
+                        <option value="aks">Azure Kubernetes Service (AKS)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="kubeconfigFile">Kubeconfig File</label>
+                    <input type="file" id="kubeconfigFile" name="kubeconfig" accept=".yaml,.yml,.conf,.config" required>
+                    <small>Upload your cluster kubeconfig file</small>
+                </div>
+                
+                <div id="clusterError" class="error-message" style="display: none;"></div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('addClusterModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Cluster</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- GCP Import Modal -->
+    <div id="gcpImportModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>Import GKE Clusters from GCP</h2>
+                <button class="modal-close" onclick="closeModal('gcpImportModal')">&times;</button>
+            </div>
+            <form id="gcpImportForm" class="modal-form">
+                <div class="form-group">
+                    <label for="gcpProjectId">GCP Project ID</label>
+                    <input type="text" id="gcpProjectId" name="project_id" placeholder="e.g., my-gcp-project" required>
+                    <small>Your Google Cloud Platform project ID</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="gcpLocation">Location (Optional)</label>
+                    <input type="text" id="gcpLocation" name="location" placeholder="e.g., us-central1-a or '-' for all locations">
+                    <small>Leave as '-' to fetch clusters from all zones/regions</small>
+                </div>
+                
+                <div id="gcpClustersList" style="margin: 20px 0;"></div>
+                
+                <div id="gcpError" class="error-message" style="display: none;"></div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('gcpImportModal')">Cancel</button>
+                    <button type="button" id="fetchGCPBtn" class="btn-primary">Fetch Clusters</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/clusters.js"></script>
+</body>
+</html>
